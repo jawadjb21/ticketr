@@ -1,4 +1,26 @@
+# ── Dependencies ─────────────────────────
 node_modules/
+
+# ── Build output ─────────────────────────
 dist/
+*.tsbuildinfo
+
+# ── Environment & secrets ────────────────
 .env
+.env.*
+!.env.example
+
+# ── Logs ─────────────────────────────────
 logger.txt
+*.log
+logs/
+npm-debug.log*
+
+# ── Editor / IDE ─────────────────────────
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# ── OS files ─────────────────────────────
+.DS_Store
+Thumbs.db
