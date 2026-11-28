@@ -1,0 +1,81 @@
+export const createUserRoleEnum = `
+    DO $$ BEGIN
+        CREATE TYPE user_role AS ENUM('attendee','organiser');
+    EXCEPTION
+        WHEN duplicate_object THEN NULL;
+    END $$;
+`
+export const createEventCategoryEnum = `
+    DO $$ BEGIN
+    CREATE TYPE event_category AS ENUM (
+        'music',
+        'tech',
+        'sports',
+        'arts',
+        'theatre',
+        'comedy',
+        'film',
+        'food',
+        'business',
+        'education',
+        'health',
+        'gaming',
+        'charity',
+        'festival',
+        'other'
+    );
+    EXCEPTION
+        WHEN duplicate_object THEN NULL;
+    END $$;
+`;
+
+export const createBookingStatusEnum = `
+    DO $$ BEGIN
+        CREATE TYPE booking_status AS ENUM('confirmed', 'cancelled');
+    EXCEPTION
+        WHEN duplicate_object THEN NULL;
+    END $$;
+`;
+
+
+export const createUserTable = `
+    CREATE TABLE IF NOT EXISTS users(
+        id SERIAL PRIMARY KEY,
+        name VARCHAR(32) NOT NULL,
+        email VARCHAR(255) NOT NULL UNIQUE,
+        password VARCHAR(255) NOT NULL,
+        role user_role NOT NULL DEFAULT 'attendee',
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+`;
+
+export const createEventsTable = `
+    CREATE TABLE IF NOT EXISTS events(
+        id SERIAL PRIMARY KEY,
+        title VARCHAR(64) NOT NULL,
+        description TEXT NOT NULL,
+        category "event_category" NOT NULL,
+        date DATE NOT NULL,
+        location VARCHAR(255) NOT NULL,
+        total_seats	INT NOT NULL CHECK(total_seats>0),
+        available_seats	INT NOT NULL CHECK(available_seats BETWEEN 0 AND total_seats),
+        price NUMERIC(8,2) NOT NULL CHECK (price >= 0), 
+        organiser_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+    );
+`
+
+export const createBookingsTable = `
+    CREATE TABLE IF NOT EXISTS bookings(
+        id SERIAL PRIMARY KEY,
+        event_id INT NOT NULL REFERENCES events(id) ON DELETE RESTRICT,
+        attendee_id INT NOT NULL references users(id),
+        tickets_booked INT NOT NULL CHECK(tickets_booked > 0),
+        total_price NUMERIC(10,2) NOT NULL CHECK(total_price >= 0),
+        status booking_status NOT NULL DEFAULT 'confirmed',
+        created_at TIMESTAMPTZ DEFAULT NOW(),
+        updated_at TIMESTAMPTZ DEFAULT NOW()
+    );
+`
