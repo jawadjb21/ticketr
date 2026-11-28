@@ -79,3 +79,18 @@ export const createBookingsTable = `
         updated_at TIMESTAMPTZ DEFAULT NOW()
     );
 `
+
+export const createIndexes = `
+    -- Users table
+    CREATE INDEX IF NOT EXISTS idx_user_name ON users(name);
+
+    -- Foreing key indexes
+    CREATE INDEX IF NOT EXISTS idx_events_organiser_id ON events(organiser_id);
+    CREATE INDEX IF NOT EXISTS idx_bookings_event_id ON bookings(event_id);
+    CREATE INDEX IF NOT EXISTS idx_bookings_attendee_id ON bookings(attendee_id);
+
+    --Common filters
+    CREATE INDEX IF NOT EXISTS idx_events_date ON events(date);
+    CREATE INDEX IF NOT EXISTS idx_events_category ON events(category);
+    CREATE INDEX IF NOT EXISTS idx_events_location ON events(location);
+`;
