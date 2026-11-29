@@ -17,6 +17,13 @@ const signUp = async (req: Request, res: Response) => {
 
     const result = await authService.signUp({ name: name.trim(), email: email.trim(), password, role: role });
 
+    sendResponse(res, {
+        statusCode: 201,
+        success: true,
+        message: "User registered successfully",
+        data: result,
+    })
+
 
 
 

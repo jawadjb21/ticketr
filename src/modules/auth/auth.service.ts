@@ -19,6 +19,8 @@ const signUp = async (payLoad: ISignUp) => {
     const hashedPassword = await bcrypt.hash(password, PASSWORD_SALT);
 
     const result = await authRespoitory.createUser(name, email, hashedPassword, role);
+
+    return result;
 }
 
 /**
