@@ -1,12 +1,22 @@
-import type Request from 'express';
-import type Response from 'express';
+import type { Request, Response } from 'express';
+import { authService } from './auth.service';
+import sendResponse from '../../utils/sendResponse';
 const signUp = () => {
 
 }
 
 const loginUser = async (req: Request, res: Response) => {
     try {
-        const result = await authSr
+        const result = await authService.loginUser(req.body);
+
+        const { refreshToken } = result;
+
+        // ? Add refresh token to cookies.
+        res.cookie("refreshToken", refreshToken, {
+            secure: false,
+            httpOnly: true,
+            sameSite: "lax",
+        });
     } catch (error: any) {
 
     }
