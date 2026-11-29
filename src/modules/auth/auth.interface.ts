@@ -1,4 +1,4 @@
-import type { UserRole } from "../../constants/roles";
+import type { UserRole } from "../../types/roles";
 
 export interface IUser {
     id: number,

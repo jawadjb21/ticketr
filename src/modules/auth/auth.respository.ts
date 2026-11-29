@@ -1,4 +1,4 @@
-import type { UserRole } from "../../constants/roles";
+import type { UserRole } from "../../types/roles";
 import { pool } from "../../db";
 
 const LOGIN_COLUMNS = 'id, name, email, password, role, created_at, updated_at';
