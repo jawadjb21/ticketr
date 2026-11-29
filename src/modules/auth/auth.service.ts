@@ -1,4 +1,4 @@
-import type { JwtPayload } from "jsonwebtoken";
+import jwt, { type JwtPayload } from "jsonwebtoken";
 import type { ILogin } from "./auth.interface";
 import { userRespoitory } from "./auth.respository";
 import { AppError } from "../../utils/AppError";
@@ -17,5 +17,16 @@ const loginUser = async (payLoad: ILogin) => {
     if (!matchedPassword) {
         throw new AppError(401, "Invalid Email or Password!");
     }
-    // Login user
+
+    delete user?.password;
+
+    // Generate token
+    const jwtPayLoad = {
+        id: user?.id,
+        name: user?.name,
+        email: user?.email,
+        role: user?.role,
+    };
+
+    const accessToken = await jwt.sign(jwtPayLoad,)
 }
