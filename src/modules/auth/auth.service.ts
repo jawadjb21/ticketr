@@ -1,16 +1,38 @@
 import jwt, { type JwtPayload } from "jsonwebtoken";
-import type { ILogin } from "./auth.interface";
-import { userRespoitory } from "./auth.respository";
+import type { ILogin, ISignUp } from "./auth.interface";
+import { authRespoitory } from "./auth.respository";
 import { AppError } from "../../utils/AppError";
 import bcrypt from "bcryptjs";
 import config from "../../config/config";
+import { PASSWORD_SALT } from "../../constants";
 
 
+const signUp = async (payLoad: ISignUp) => {
+    const { name, email, password, role } = payLoad;
+
+    // Check if already existing
+    const existing = await authRespoitory.findUserByEmail(email);
+    if (existing) {
+        throw new AppError(409, "Email already exists!");
+    }
+    // Hash Password
+    const hashedPassword = await bcrypt.hash(password, PASSWORD_SALT);
+
+    const result = await authRespoitory.createUser(name, email, hashedPassword, role);
+
+    return result;
+}
+
+/**
+ * 
+ * @param payLoad 
+ * @returns 
+ */
 const loginUser = async (payLoad: ILogin) => {
     const { email, password } = payLoad;
 
     // Check user
-    const user = await userRespoitory.findUserByEmail(email);
+    const user = await authRespoitory.findUserByEmail(email);
     if (!user) {
         throw new AppError(401, "Invalid Email or Password!")
     }
@@ -43,4 +65,5 @@ const loginUser = async (payLoad: ILogin) => {
 
 export const authService = {
     loginUser,
+    signUp
 }
