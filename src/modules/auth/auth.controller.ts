@@ -17,6 +17,16 @@ const loginUser = async (req: Request, res: Response) => {
             httpOnly: true,
             sameSite: "lax",
         });
+
+        sendResponse(res, {
+            statusCode: 200,
+            success: true,
+            message: "Login successful",
+            data: {
+                token: result.accessToken,
+                user: result.user,
+            }
+        });
     } catch (error: any) {
 
     }
