@@ -15,7 +15,7 @@ const findUserByEmail = async (email: string) => {
 const createUser = async (name: string, email: string, hashedPassword: string, role?: UserRole) => {
     const { rows } = await pool.query(`
         INSERT INTO users(name, email, password, role)
-        VALUES ($1, $2, $3, COALESCE($4, 'attendee')
+        VALUES ($1, $2, $3, COALESCE($4::user_role, 'attendee'))
         RETURNING ${SAFE_COLUMNS}`,
         [name, email, hashedPassword, role]
     );
