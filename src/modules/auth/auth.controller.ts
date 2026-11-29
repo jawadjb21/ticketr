@@ -23,10 +23,6 @@ const signUp = async (req: Request, res: Response) => {
         message: "User registered successfully",
         data: result,
     })
-
-
-
-
 }
 
 const loginUser = async (req: Request, res: Response) => {
