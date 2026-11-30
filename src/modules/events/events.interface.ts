@@ -40,3 +40,8 @@ export type IEventCreate = Pick<IEvent, "title" | "description" | "category" | "
     date: string,
     price: number
 }
+
+
+export interface IEventOrganiser extends IEvent {
+    organiser: { id: number, name: string, email: string };
+}
