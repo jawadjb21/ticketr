@@ -19,6 +19,25 @@ const createEvent = async (req: Request, res: Response) => {
     })
 }
 
+
+const getEvents = async (req: Request, res: Response) => {
+    // ? Get the param for filtering
+    const { search } = req.query;
+
+    // ? Set term based on param
+    const term = typeof search === "string" && search.trim() ? search.trim() : undefined;
+
+    const result = await eventService.getEvents(term);
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Events retrieved successfully",
+        data: result
+    });
+}
+
 export const eventController = {
     createEvent,
+    getEvents,
 }
