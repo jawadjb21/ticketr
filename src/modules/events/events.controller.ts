@@ -37,7 +37,20 @@ const getEvents = async (req: Request, res: Response) => {
     });
 }
 
+
+const getEventById = async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const result = await eventService.getEventById(Number(id));
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Event retreived successfully",
+        data: result
+    })
+}
 export const eventController = {
     createEvent,
     getEvents,
+    getEventById,
 }

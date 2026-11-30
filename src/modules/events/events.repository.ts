@@ -1,6 +1,6 @@
 import { pool } from "../../db";
 import { AppError } from "../../utils/AppError";
-import type { EventCategory, IEvent } from "./events.interface";
+import type { EventCategory, IEvent, IEventOrganiser, IEventOrganiserQueryRow } from "./events.interface";
 
 const createEvent = async (organiserId: number, title: string, description: string, category: EventCategory, date: string, location: string, price: number, total_seats: number): Promise<IEvent> => {
     const { rows } = await pool.query<IEvent>(`
@@ -34,7 +34,27 @@ const getEvents = async (term?: string): Promise<IEvent[]> => {
     return rows;
 }
 
+
+const getEventById = async (id: number): Promise<IEventOrganiser | null> => {
+    const { rows } = await pool.query<IEventOrganiserQueryRow>(`
+        SELECT * FROM events_with_organiser
+        WHERE id = $1`, [id]);
+
+    if (!rows[0]) {
+        return null;
+    };
+    const { username, user_email, created_at, updated_at, ...event } = rows[0]
+    return {
+        ...event,
+        organiser: { id: event.organiser_id, name: username, email: user_email },
+        created_at,
+        updated_at
+    };
+}
+
+
 export const eventRepository = {
     createEvent,
     getEvents,
+    getEventById
 }
