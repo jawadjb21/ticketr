@@ -16,6 +16,16 @@ const createEvent = async (organiserId: number, title: string, description: stri
 }
 
 
+const getEvents = async (term?: string): Promise<IEvent[]> => {
+    if (!term) {
+        const { rows } = await pool.query<IEvent>(`
+            SELECT * FROM events ORDER BY created_at DESC;`);
+        return rows;
+    }
+
+}
+
 export const eventRepository = {
     createEvent,
+    getEvents,
 }
