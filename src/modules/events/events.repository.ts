@@ -9,7 +9,7 @@ const createEvent = async (organiserId: number, title: string, description: stri
         RETURNING *;`, [title, description, category, date, location, price, total_seats, total_seats, organiserId]);
 
     if (!rows[0]) {
-        throw new AppError(400, "Failed to create event")
+        throw new AppError(500, "Failed to create event")
     };
 
     return rows[0];
