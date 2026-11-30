@@ -42,6 +42,11 @@ export type IEventCreate = Pick<IEvent, "title" | "description" | "category" | "
 }
 
 
+export interface IEventOrganiserQueryRow extends IEvent {
+    username: string,
+    user_email: string,
+}
+
 export interface IEventOrganiser extends IEvent {
-    organiser: { id: number, name: string, email: string };
+    organiser: { id: number, name: string, email: string }
 }
