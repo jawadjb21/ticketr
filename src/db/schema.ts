@@ -94,3 +94,11 @@ export const createIndexes = `
     CREATE INDEX IF NOT EXISTS idx_events_category ON events(category);
     CREATE INDEX IF NOT EXISTS idx_events_location ON events(location);
 `;
+
+export const eventWithOrganiserView = `
+    CREATE OR REPLACE VIEW events_with_organiser AS
+    SELECT e.*,
+        u.name AS username,
+        u.email AS user_email
+    FROM events e JOIN users u ON e.organiser_id = u.id;
+`;
