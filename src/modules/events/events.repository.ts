@@ -34,7 +34,20 @@ const getEvents = async (term?: string): Promise<IEvent[]> => {
     return rows;
 }
 
+
+const getEventById = async (id: number): Promise<IEvent | null> => {
+    const { rows } = await pool.query<IEvent>(`
+        SELECT events.*, users.id AS user_id, users.name, users.email
+        FROM events JOIN users ON users.id = events.organiser_id
+        WHERE events.id = $1`, [id]);
+
+    console.log(rows[0]);
+    return rows[0] ?? null;
+}
+
+
 export const eventRepository = {
     createEvent,
     getEvents,
+    getEventById
 }
