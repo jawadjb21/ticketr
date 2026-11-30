@@ -39,8 +39,11 @@ const getEvents = async (req: Request, res: Response) => {
 
 
 const getEventById = async (req: Request, res: Response) => {
-    const { id } = req.params;
-    const result = await eventService.getEventById(Number(id));
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        throw new AppError(400, "Invalid id!");
+    }
+    const result = await eventService.getEventById(id);
 
     sendResponse(res, {
         statusCode: 200,
