@@ -16,6 +16,25 @@ const createEvent = async (organiserId: number, title: string, description: stri
 }
 
 
+const getEvents = async (term?: string): Promise<IEvent[]> => {
+    if (!term) {
+        const { rows } = await pool.query<IEvent>(`
+            SELECT * FROM events ORDER BY created_at DESC;`);
+        return rows;
+    }
+
+    // ? Escape the search term from user like if user gives 100% or 100_, it'll literally search for that
+    // ? Otherwise there'll be confusion between sql syntax and user input.
+    // ? So, it escapes it with a backslash to match "100\%" or "100\_" or "100\\".
+    // ? So, postgres searches for literally 100% or 100_ or 100\.
+    const escaped = term.replace(/[\\%_]/g, "\\$&");
+    const { rows } = await pool.query<IEvent>(`
+        SELECT * FROM events WHERE title ILIKE $1 OR description ILIKE $1
+        ORDER BY created_at DESC`, [`%${escaped}%`]);
+    return rows;
+}
+
 export const eventRepository = {
     createEvent,
+    getEvents,
 }

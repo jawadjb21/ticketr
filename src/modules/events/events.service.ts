@@ -7,7 +7,11 @@ const createEvent = async (organiserId: number, payLoad: IEventCreate): Promise<
     return result;
 }
 
+const getEvents = async (term?: string): Promise<IEvent[]> => {
+    return await eventRepository.getEvents(term);
 
+}
 export const eventService = {
     createEvent,
+    getEvents
 }
