@@ -25,9 +25,10 @@ export const auth = (...roles: UserRole[]) => {
         if (!user) {
             throw new AppError(404, "User not found!")
         };
+        delete user.password;
         // Check role
         if (roles.length && !roles.includes(user?.role)) {
-            throw new AppError(403, "Unauthorised Access")
+            throw new AppError(403, "Forbidden Access")
         }
 
         req.user = { id: user?.id, name: user?.name, email: user?.email, role: user?.role };

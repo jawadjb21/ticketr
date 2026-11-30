@@ -1,11 +1,15 @@
 import type { Request, Response } from 'express';
 import { eventService } from './events.service';
 import sendResponse from '../../utils/sendResponse';
+import { AppError } from '../../utils/AppError';
 
 
 const createEvent = async (req: Request, res: Response) => {
-    const { id } = req.user.id;
-    const result = await eventService.createEvent(req.body);
+    if (!req.user) {
+        throw new AppError(401, "Not Logged In!")
+    }
+    const id = req.user.id;
+    const result = await eventService.createEvent(id, req.body);
 
     sendResponse(res, {
         statusCode: 201,
