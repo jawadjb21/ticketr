@@ -21,8 +21,20 @@ const getEventById = async (id: number): Promise<IEvent> => {
     return event;
 }
 
+const updateEvent = async (id: number): Promise<IEvent> => {
+    const result = await eventRepository.updateEvent(id);
+
+    if (!result) {
+        throw new AppError(404, "Event Not Found!")
+    }
+
+    return eventRepository;
+}
+
+
 export const eventService = {
     createEvent,
     getEvents,
     getEventById,
+    updateEvent,
 }
