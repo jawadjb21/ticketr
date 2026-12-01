@@ -50,3 +50,6 @@ export interface IEventOrganiserQueryRow extends IEvent {
 export interface IEventOrganiser extends IEvent {
     organiser: { id: number, name: string, email: string }
 }
+
+
+export type IEventUpdate = Partial<IEvent>;
