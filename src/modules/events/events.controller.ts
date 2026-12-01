@@ -83,6 +83,10 @@ const updateEvent = async (req: Request, res: Response) => {
 
 
 const deleteEvent = async (req: Request, res: Response) => {
+    if (!req.user) {
+        throw new AppError(401, "Not logged in!")
+    };
+
 
 }
 
