@@ -1,6 +1,6 @@
 import { pool } from "../../db";
 import { AppError } from "../../utils/AppError";
-import type { EventCategory, IEvent, IEventOrganiser, IEventOrganiserQueryRow } from "./events.interface";
+import type { EventCategory, IEvent, IEventOrganiser, IEventOrganiserQueryRow, IEventUpdate } from "./events.interface";
 
 const createEvent = async (organiserId: number, title: string, description: string, category: EventCategory, date: string, location: string, price: number, total_seats: number): Promise<IEvent> => {
     const { rows } = await pool.query<IEvent>(`
@@ -53,8 +53,31 @@ const getEventById = async (id: number): Promise<IEventOrganiser | null> => {
 }
 
 
+const updateEvent = async (event_id: number, payLoad: IEventUpdate): Promise<IEvent | null> => {
+    const { title, description, category, date, location, price, total_seats } = payLoad;
+
+    const { rows } = await pool.query<IEvent>(`
+        UPDATE events SET
+        title = COALESCE($1, title),
+        description = COALESCE($2, description),
+        category = COALESCE($3, category),
+        date = COALESCE($4, date),
+        location = COALESCE($5, location),
+        price = COALESCE($6, price),
+        total_seats = COALESCE($7, total_seats),
+        available_seats = available_seats + (COALESCE($7, total_seats) - total_seats),
+        updated_at = NOW()
+        WHERE id = $8
+        RETURNING *;
+    `, [title, description, category, date, location, price, total_seats, event_id]);
+
+    return rows[0] ?? null;
+}
+
+
 export const eventRepository = {
     createEvent,
     getEvents,
-    getEventById
+    getEventById,
+    updateEvent,
 }
