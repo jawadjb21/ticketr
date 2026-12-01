@@ -20,7 +20,7 @@ app.get('/', (req: Request, res: Response) => {
 });
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/events", eventRoute);
-app.use("/api/v1/booking", bookingRoute);
+app.use("/api/v1/bookings", bookingRoute);
 
 // ? Global Error Handler Middleware
 app.use(globalErrorHandler);
