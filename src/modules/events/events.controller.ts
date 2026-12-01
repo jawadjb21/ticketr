@@ -94,6 +94,15 @@ const deleteEvent = async (req: Request, res: Response) => {
         throw new AppError(400, "Invalid event id!");
     }
 
+    const result = await eventService.deleteEvent(userId, eventId);
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Event deleted successfully",
+        data: result
+    })
+
 }
 
 export const eventController = {
