@@ -30,7 +30,7 @@ const updateEvent = async (user_id: number, event_id: number, payLoad: IEventUpd
     if (user_id !== checkOwner?.organiser_id) {
         throw new AppError(403, "Not the owner")
     }
-    const result = await eventRepository.updateEvent(event_id, payLoad);
+    const result = await eventRepository.updateEvent(user_id, event_id, payLoad);
 
     // ? Though we already check for the event, there might be conditions where the event existed and got deleted before updating.
     // ? Thus check owner would pass but still result would be null from updateEvent. So, keep the double check.

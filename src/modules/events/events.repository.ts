@@ -53,7 +53,7 @@ const getEventById = async (id: number): Promise<IEventOrganiser | null> => {
 }
 
 
-const updateEvent = async (event_id: number, payLoad: IEventUpdate): Promise<IEvent | null> => {
+const updateEvent = async (user_id: number, event_id: number, payLoad: IEventUpdate): Promise<IEvent | null> => {
     const { title, description, category, date, location, price, total_seats } = payLoad;
 
     const { rows } = await pool.query<IEvent>(`
@@ -67,9 +67,9 @@ const updateEvent = async (event_id: number, payLoad: IEventUpdate): Promise<IEv
         total_seats = COALESCE($7, total_seats),
         available_seats = available_seats + (COALESCE($7, total_seats) - total_seats),
         updated_at = NOW()
-        WHERE id = $8
+        WHERE id = $8 AND organiser_id = $9
         RETURNING *;
-    `, [title, description, category, date, location, price, total_seats, event_id]);
+    `, [title, description, category, date, location, price, total_seats, event_id, user_id]);
 
     return rows[0] ?? null;
 }
