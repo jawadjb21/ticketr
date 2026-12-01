@@ -10,7 +10,6 @@ const createEvent = async (organiserId: number, payLoad: IEventCreate): Promise<
 
 const getEvents = async (term?: string): Promise<IEvent[]> => {
     return await eventRepository.getEvents(term);
-
 }
 
 const getEventById = async (id: number): Promise<IEvent> => {
@@ -42,9 +41,31 @@ const updateEvent = async (userId: number, eventId: number, payLoad: IEventUpdat
 }
 
 
+const deleteEvent = async (userId: number, eventId: number) => {
+    const checkOwner = await eventRepository.getEventById(eventId);
+
+    if (!checkOwner) {
+        throw new AppError(404, "Event not found");
+    };
+    if (userId !== checkOwner?.organiser_id) {
+        throw new AppError(403, "Not the owner")
+    };
+
+    const result = await eventRepository.checkBooking(eventId);
+
+    if (result) {
+        throw new AppError(400, "Event has confirmed bookings!")
+    }
+
+    const deleteEvent = await eventRepository.deleteEvent(eventId);
+
+    return deleteEvent;
+}
+
 export const eventService = {
     createEvent,
     getEvents,
     getEventById,
     updateEvent,
+    deleteEvent
 }

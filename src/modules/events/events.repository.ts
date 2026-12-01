@@ -74,10 +74,29 @@ const updateEvent = async (userId: number, eventId: number, payLoad: IEventUpdat
     return rows[0] ?? null;
 }
 
+const deleteEvent = async (eventId: number) => {
+    const deleteBookings = await pool.query(`
+        DELETE FROM bookings WHERE event_id = $1 AND status='cancelled'`, [eventId]);
+    const { rows } = await pool.query(`
+        DELETE FROM events WHERE id = $1`, [eventId])
+    return rows.length === 0 ? null : rows;
+}
+
+const checkBooking = async (eventId: number) => {
+    const { rows } = await pool.query(`
+        SELECT * FROM bookings
+        WHERE event_id = $1 AND status = 'confirmed'
+        LIMIT 1;`, [eventId])
+
+    return rows.length > 0;
+}
+
 
 export const eventRepository = {
     createEvent,
     getEvents,
     getEventById,
     updateEvent,
+    deleteEvent,
+    checkBooking
 }

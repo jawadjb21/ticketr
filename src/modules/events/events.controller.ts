@@ -82,9 +82,33 @@ const updateEvent = async (req: Request, res: Response) => {
 }
 
 
+const deleteEvent = async (req: Request, res: Response) => {
+    if (!req.user) {
+        throw new AppError(401, "Not logged in!")
+    };
+
+    const eventId = Number(req.params.id);
+    const userId = Number(req.user.id);
+
+    if (!Number.isInteger(eventId) || eventId < 0) {
+        throw new AppError(400, "Invalid event id!");
+    }
+
+    const result = await eventService.deleteEvent(userId, eventId);
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Event deleted successfully",
+        data: result
+    })
+
+}
+
 export const eventController = {
     createEvent,
     getEvents,
     getEventById,
     updateEvent,
+    deleteEvent
 }
