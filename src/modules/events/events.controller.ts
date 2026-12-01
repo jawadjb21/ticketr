@@ -55,12 +55,23 @@ const getEventById = async (req: Request, res: Response) => {
 
 
 const updateEvent = async (req: Request, res: Response) => {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 0) {
+    if (!req.user) {
+        throw new AppError(401, "Not logged in!")
+    };
+
+    const eventId = Number(req.params.id);
+    const userId = req.user?.id;
+
+    if (!Number.isInteger(eventId) || eventId <= 0) {
         throw new AppError(400, "Invalid id!")
     }
 
-    const result = await eventService.updateEvent(id);
+    // ? At least one field required to update.
+    if (Object.keys(req.body).length === 0) {
+        throw new AppError(400, "Empty body")
+    }
+
+    const result = await eventService.updateEvent(userId, eventId, req.body);
 
     sendResponse(res, {
         statusCode: 200,
