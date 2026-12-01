@@ -1,6 +1,7 @@
 import { AppError } from "../../utils/AppError";
 import { eventRepository } from "../events/events.repository";
 import type { IBooking, IBookingCreate } from "./bookings.interface";
+import { bookingRepository } from "./bookings.repository";
 
 const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBooking> => {
     const { event_id, tickets_booked } = payLoad;
@@ -14,6 +15,16 @@ const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBo
     if (userId === event.organiser_id) {
         throw new AppError(403, "Cant Book Own Event");
     }
+
+    if (event.available_seats < tickets_booked) {
+        throw new AppError(400, "Insufficient seats/Sold Out");
+    }
+
+    const total_price = Number(event.price) * tickets_booked;
+
+    const result = await bookingRepository.postBooking(userId, event_id, tickets_booked, total_price);
+
+    return result;
 
 }
 
