@@ -13,9 +13,12 @@ const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBo
     }
 
     if (userId === event.organiser_id) {
-        throw new AppError(403, "Cant Book Own Event");
+        throw new AppError(403, "You can't book your own event");
     }
 
+    if (new Date(event.date).getTime() < Date.now()) {
+        throw new AppError(400, "This event has already taken place")
+    }
     if (event.available_seats < tickets_booked) {
         throw new AppError(400, "Insufficient seats/Sold Out");
     }
