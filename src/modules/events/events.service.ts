@@ -53,8 +53,9 @@ const deleteEvent = async (userId: number, eventId: number) => {
 
     const result = await eventRepository.checkBooking(eventId);
 
-    if
-
+    if (result) {
+        throw new AppError(400, "Event has confirmed bookings!")
+    }
 }
 
 export const eventService = {
