@@ -9,6 +9,14 @@ const postBooking = async (req: Request, res: Response) => {
     }
     const userId = Number(req.user?.id);
 
+    const result = await bookingService.postBooking(userId, req.body);
+
+    sendResponse(res, {
+        statusCode: 201,
+        success: true,
+        message: "Tickets booked successfully",
+        data: result,
+    })
 }
 
 
