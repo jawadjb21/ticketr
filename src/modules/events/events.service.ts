@@ -42,8 +42,15 @@ const updateEvent = async (userId: number, eventId: number, payLoad: IEventUpdat
 }
 
 
-const deleteEvent = async () => {
+const deleteEvent = async (userId: number, eventId: number) => {
+    const checkOwner = await eventRepository.getEventById(eventId);
 
+    if (!checkOwner) {
+        throw new AppError(404, "Event not found");
+    };
+    if (userId !== checkOwner?.organiser_id) {
+        throw new AppError(403, "Not the owner")
+    };
 }
 
 export const eventService = {
