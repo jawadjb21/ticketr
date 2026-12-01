@@ -87,6 +87,12 @@ const deleteEvent = async (req: Request, res: Response) => {
         throw new AppError(401, "Not logged in!")
     };
 
+    const eventId = Number(req.params.id);
+    const userId = Number(req.user.id);
+
+    if (!Number.isInteger(eventId) || eventId < 0) {
+        throw new AppError(400, "Invalid event id!");
+    }
 
 }
 
