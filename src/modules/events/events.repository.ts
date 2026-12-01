@@ -74,10 +74,13 @@ const updateEvent = async (userId: number, eventId: number, payLoad: IEventUpdat
     return rows[0] ?? null;
 }
 
+const deleteEvent = async () => { }
+
 
 export const eventRepository = {
     createEvent,
     getEvents,
     getEventById,
     updateEvent,
+    deleteEvent
 }

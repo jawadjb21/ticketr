@@ -42,9 +42,14 @@ const updateEvent = async (userId: number, eventId: number, payLoad: IEventUpdat
 }
 
 
+const deleteEvent = async () => {
+
+}
+
 export const eventService = {
     createEvent,
     getEvents,
     getEventById,
     updateEvent,
+    deleteEvent
 }

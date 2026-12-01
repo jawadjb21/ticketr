@@ -82,9 +82,14 @@ const updateEvent = async (req: Request, res: Response) => {
 }
 
 
+const deleteEvent = async (req: Request, res: Response) => {
+
+}
+
 export const eventController = {
     createEvent,
     getEvents,
     getEventById,
     updateEvent,
+    deleteEvent
 }
