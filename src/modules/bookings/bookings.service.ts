@@ -6,6 +6,13 @@ import { bookingRepository } from "./bookings.repository";
 const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBooking> => {
     const { event_id, tickets_booked } = payLoad;
 
+    if (!Number.isInteger(event_id) || event_id <= 0) {
+        throw new AppError(400, "Invalid event id");
+    }
+
+    if (!Number.isInteger(tickets_booked) || tickets_booked <= 0) {
+        throw new AppError(400, "Tickets must be a positive integer");
+    }
     const event = await eventRepository.getEventById(event_id);
 
     if (!event) {
@@ -27,6 +34,9 @@ const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBo
 
     const result = await bookingRepository.postBooking(userId, event_id, tickets_booked, total_price);
 
+    if (!result) {
+        throw new AppError(500, "Internal server error")
+    }
     return result;
 
 }
