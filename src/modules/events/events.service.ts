@@ -10,7 +10,6 @@ const createEvent = async (organiserId: number, payLoad: IEventCreate): Promise<
 
 const getEvents = async (term?: string): Promise<IEvent[]> => {
     return await eventRepository.getEvents(term);
-
 }
 
 const getEventById = async (id: number): Promise<IEvent> => {
@@ -51,6 +50,11 @@ const deleteEvent = async (userId: number, eventId: number) => {
     if (userId !== checkOwner?.organiser_id) {
         throw new AppError(403, "Not the owner")
     };
+
+    const result = await eventRepository.checkBooking(eventId);
+
+    if
+
 }
 
 export const eventService = {
