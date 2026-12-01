@@ -77,15 +77,12 @@ const updateEvent = async (userId: number, eventId: number, payLoad: IEventUpdat
 const deleteEvent = async () => { }
 
 const checkBooking = async (eventId: number) => {
-    const { rowCount } = await pool.query(`
+    const { rows } = await pool.query(`
         SELECT * FROM bookings
-        WHERE event_id = $1 AND status = 'confirmed';`, [eventId])
+        WHERE event_id = $1 AND status = 'confirmed'
+        LIMIT 1;`, [eventId])
 
-    if (rowCount !== 0) {
-        return true;
-    }
-
-    return false;
+    return rows.length > 0;
 }
 
 
