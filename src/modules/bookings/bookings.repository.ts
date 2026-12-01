@@ -12,7 +12,7 @@ const postBooking = async (userId: number, eventId: number, tickets_booked: numb
         const reserve = await client.query<{ price: string }>(`
             UPDATE events
             SET available_seats = available_seats - $1, updated_at = NOW()
-            WHERE id = $2 AND availabe_seats >= $1`, [tickets_booked, eventId]);
+            WHERE id = $2 AND available_seats >= $1`, [tickets_booked, eventId]);
 
         // ! ROLLBACK for insufficient seats
         if (reserve.rowCount === 0) {
