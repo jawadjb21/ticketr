@@ -20,7 +20,20 @@ const postBooking = async (req: Request, res: Response) => {
 }
 
 
-const getUserBooking = async (req: Request, res: Response) => { }
+const getUserBooking = async (req: Request, res: Response) => {
+    if (!req.user) {
+        throw new AppError(401, "Not logged in!")
+    }
+
+    const bookings = await bookingService.getUserBooking(Number(req.user?.id));
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Bookings retrieved successfully",
+        data: bookings,
+    })
+}
 
 
 const cancelUserBooking = async (req: Request, res: Response) => { }
