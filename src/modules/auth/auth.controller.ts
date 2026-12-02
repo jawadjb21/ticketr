@@ -58,6 +58,15 @@ const refreshToken = async (req: Request, res: Response) => {
     if (!refreshToken) {
         throw new AppError(401, "No refersh token!");
     }
+
+    const accessToken = await authService.generateAccessToken(refreshToken);
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Access Token Generated",
+        data: accessToken,
+    })
 }
 
 export const authController = {
