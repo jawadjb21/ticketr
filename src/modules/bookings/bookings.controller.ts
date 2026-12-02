@@ -36,8 +36,22 @@ const getUserBooking = async (req: Request, res: Response) => {
 }
 
 
-const cancelUserBooking = async (req: Request, res: Response) => { }
+const cancelUserBooking = async (req: Request, res: Response) => {
+    if (!req.user) {
+        throw new AppError(401, "Not logged in!")
+    }
+    const userId = Number(req.user?.id);
+    const bookingId = Number(req.params.id);
 
+    const result = await bookingService.cancelUserBooking(userId, bookingId);
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Booking cancelled successfully",
+        data: result
+    })
+}
 
 export const bookingController = {
     postBooking,

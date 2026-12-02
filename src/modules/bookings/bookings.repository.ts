@@ -49,12 +49,57 @@ const getUserBooking = async (userId: number): Promise<IBookingEventRow[]> => {
     return rows;
 }
 
+const getBookingById = async (bookingId: number): Promise<IBookingEventRow | null> => {
+    const { rows } = await pool.query<IBookingEventRow>(`
+        SELECT * FROM booking_with_event
+        WHERE id = $1;`, [bookingId]);
+    if (!rows[0]) {
+        return null;
+    }
+    return rows[0];
+}
 
-const cancelUserBooking = async () => { }
+
+const cancelUserBooking = async (bookingId: number, event_id: number, tickets_booked: number): Promise<IBooking | null> => {
+    const client = await pool.connect()
+    try {
+        await client.query("BEGIN");
+        const deregister = await client.query(`
+            UPDATE events
+            SET available_seats = available_seats + $1
+            WHERE id = $2`, [tickets_booked, event_id]);
+
+        if (deregister.rowCount === 0) {
+            await client.query("ROLLBACK");
+            return null;
+        }
+
+        const { rows } = await client.query<IBooking>(`
+            UPDATE bookings
+            SET status = 'cancelled', updated_at = NOW()
+            WHERE id = $1
+            RETURNING *;`, [bookingId]);
+
+        if (!rows[0]) {
+            await client.query(`ROLLBACK`);
+            return null;
+        }
+
+        await client.query("COMMIT");
+
+        return rows[0];
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+}
 
 
 export const bookingRepository = {
     postBooking,
     getUserBooking,
-    cancelUserBooking
+    cancelUserBooking,
+    getBookingById
 }

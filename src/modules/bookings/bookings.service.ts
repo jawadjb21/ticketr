@@ -1,6 +1,6 @@
 import { AppError } from "../../utils/AppError";
 import { eventRepository } from "../events/events.repository";
-import type { IBooking, IBookingCreate, IBookingEvent } from "./bookings.interface";
+import { BookingStatus, type IBooking, type IBookingCreate, type IBookingEvent } from "./bookings.interface";
 import { bookingRepository } from "./bookings.repository";
 
 const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBooking> => {
@@ -23,7 +23,7 @@ const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBo
         throw new AppError(403, "You can't book your own event");
     }
 
-    if (new Date(event.date).getTime() < Date.now()) {
+    if (new Date(event.date).getTime() <= Date.now()) {
         throw new AppError(400, "This event has already taken place")
     }
     if (event.available_seats < tickets_booked) {
@@ -60,7 +60,33 @@ const getUserBooking = async (userId: number): Promise<IBookingEvent[]> => {
 }
 
 
-const cancelUserBooking = async () => { }
+const cancelUserBooking = async (userId: number, bookingId: number) => {
+    const booking = await bookingRepository.getBookingById(bookingId);
+
+    if (!booking) {
+        throw new AppError(404, "Booking Not Found");
+    };
+
+    if (userId !== booking.attendee_id) {
+        throw new AppError(403, "You can only cancel your own bookings!")
+    };
+
+    if (booking.status === BookingStatus.CANCELLED) {
+        throw new AppError(409, "Booking already cancelled")
+    };
+
+    if (new Date(booking.date).getTime() <= Date.now()) {
+        throw new AppError(400, "Event date has already passed.")
+    }
+
+    const { event_id, tickets_booked } = booking;
+
+    const cancelled = await bookingRepository.cancelUserBooking(bookingId, event_id, tickets_booked);
+    if (!cancelled) {
+        throw new AppError(500, "Internal Server Error")
+    }
+    return cancelled;
+}
 
 
 export const bookingService = {
