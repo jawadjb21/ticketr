@@ -3,6 +3,7 @@ import { authService } from './auth.service';
 import sendResponse from '../../utils/sendResponse';
 import validator from 'validator';
 import { AppError } from '../../utils/AppError';
+import config from '../../config/config';
 
 const signUp = async (req: Request, res: Response) => {
     const { name, email, password, role } = req.body;
@@ -30,11 +31,14 @@ const loginUser = async (req: Request, res: Response) => {
 
     const { refreshToken } = result;
 
+    // ? Set secure based on encironment dynamically.
+    const isProd = config.environment === "PRODUCTION"
     // ? Add refresh token to cookies.
     res.cookie("refreshToken", refreshToken, {
-        secure: false,
+        secure: isProd,
         httpOnly: true,
         sameSite: "lax",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     sendResponse(res, {
