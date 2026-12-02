@@ -70,6 +70,10 @@ const cancelUserBooking = async (userId: number, bookingId: number) => {
     if (userId !== booking.attendee_id) {
         throw new AppError(403, "You can only cancel your own bookings!")
     };
+
+    if (booking.status === BookingStatus.CANCELLED) {
+        throw new AppError(409, "Booking already cancelled")
+    };
 }
 
 
