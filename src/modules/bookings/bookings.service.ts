@@ -1,6 +1,6 @@
 import { AppError } from "../../utils/AppError";
 import { eventRepository } from "../events/events.repository";
-import type { IBooking, IBookingCreate } from "./bookings.interface";
+import type { IBooking, IBookingCreate, IBookingEvent } from "./bookings.interface";
 import { bookingRepository } from "./bookings.repository";
 
 const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBooking> => {
@@ -42,14 +42,21 @@ const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBo
 }
 
 
-const getUserBooking = async (userId: number): Promise<IBooking[]> => {
+const getUserBooking = async (userId: number): Promise<IBookingEvent[]> => {
     const result = await bookingRepository.getUserBooking(userId);
 
     if (!result) {
         throw new AppError(404, "No bookings found!")
     }
 
-    return result;
+    return result.map(({ id, event_id, title, date, location, tickets_booked, total_price, status, created_at }) => ({
+        id,
+        event: { id: event_id, title, date, location },
+        tickets_booked,
+        total_price,
+        status,
+        created_at
+    }));
 }
 
 
