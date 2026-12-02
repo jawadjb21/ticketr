@@ -17,3 +17,13 @@ export interface IBooking {
 }
 
 export type IBookingCreate = Pick<IBooking, "event_id" | "tickets_booked">;
+
+export interface IBookingEventRow extends IBooking {
+    title: string,
+    date: string,
+    location: string
+}
+
+export interface IBookingEvent extends IBooking {
+    event: { id: number, title: string, date: string, location: string }
+}

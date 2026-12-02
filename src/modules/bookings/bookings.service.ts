@@ -42,7 +42,15 @@ const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBo
 }
 
 
-const getUserBooking = async () => { }
+const getUserBooking = async (userId: number): Promise<IBooking[]> => {
+    const result = await bookingRepository.getUserBooking(userId);
+
+    if (!result) {
+        throw new AppError(404, "No bookings found!")
+    }
+
+    return result;
+}
 
 
 const cancelUserBooking = async () => { }
