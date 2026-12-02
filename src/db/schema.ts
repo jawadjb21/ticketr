@@ -102,3 +102,12 @@ export const eventWithOrganiserView = `
         u.email AS user_email
     FROM events e JOIN users u ON e.organiser_id = u.id;
 `;
+
+export const bookingWithEventView = `
+    CREATE OR REPLACE VIEW booking_with_event AS
+    SELECT b.*,
+        e.title as title,
+        e.date as date,
+        e.location as location
+    FROM bookings b JOIN events e ON b.event_id = e.id
+    `

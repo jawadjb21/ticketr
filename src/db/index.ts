@@ -1,6 +1,6 @@
 import { Pool } from 'pg';
 import config from '../config/config';
-import { createBookingsTable, createBookingStatusEnum, createEventCategoryEnum, createEventsTable, createIndexes, createUserRoleEnum, createUserTable, eventWithOrganiserView } from './schema';
+import { bookingWithEventView, createBookingsTable, createBookingStatusEnum, createEventCategoryEnum, createEventsTable, createIndexes, createUserRoleEnum, createUserTable, eventWithOrganiserView } from './schema';
 
 
 export const pool: Pool = new Pool({ connectionString: config.NEONDB_URI });
@@ -15,6 +15,7 @@ export const initDB = async () => {
         await pool.query(createBookingsTable);
         await pool.query(createIndexes);
         await pool.query(eventWithOrganiserView);
+        await pool.query(bookingWithEventView);
     } catch (error: any) {
         console.error(error);
     }
