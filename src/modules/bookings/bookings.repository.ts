@@ -1,6 +1,6 @@
 import { pool } from "../../db";
 import { AppError } from "../../utils/AppError";
-import type { IBooking } from "./bookings.interface";
+import type { IBooking, IBookingEvent, IBookingEventRow } from "./bookings.interface";
 
 const postBooking = async (userId: number, eventId: number, tickets_booked: number, total_price: number): Promise<IBooking | null> => {
     // ! For a transaction, we need a single connection to handle everything.
@@ -40,7 +40,14 @@ const postBooking = async (userId: number, eventId: number, tickets_booked: numb
 }
 
 
-const getUserBooking = async () => { }
+const getUserBooking = async (userId: number): Promise<IBookingEventRow[]> => {
+    const { rows } = await pool.query<IBookingEventRow>(`
+        SELECT * FROM booking_with_event
+        WHERE attendee_id = $1
+        ORDER BY created_at DESC`, [userId]);
+
+    return rows;
+}
 
 
 const cancelUserBooking = async () => { }
