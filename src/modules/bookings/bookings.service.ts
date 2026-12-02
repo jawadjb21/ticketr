@@ -1,6 +1,6 @@
 import { AppError } from "../../utils/AppError";
 import { eventRepository } from "../events/events.repository";
-import type { IBooking, IBookingCreate, IBookingEvent } from "./bookings.interface";
+import { BookingStatus, type IBooking, type IBookingCreate, type IBookingEvent } from "./bookings.interface";
 import { bookingRepository } from "./bookings.repository";
 
 const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBooking> => {
@@ -60,7 +60,9 @@ const getUserBooking = async (userId: number): Promise<IBookingEvent[]> => {
 }
 
 
-const cancelUserBooking = async () => { }
+const cancelUserBooking = async (userId: number, bookingId: number) => {
+    const booking = await bookingRepository.getBookingById(bookingId);
+}
 
 
 export const bookingService = {
