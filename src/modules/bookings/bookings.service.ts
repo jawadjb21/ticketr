@@ -79,7 +79,9 @@ const cancelUserBooking = async (userId: number, bookingId: number) => {
         throw new AppError(400, "Event date has already passed.")
     }
 
-    const cancelled = await bookingRepository.cancelUserBooking(bookingId);
+    const { event_id, tickets_booked } = booking;
+
+    const cancelled = await bookingRepository.cancelUserBooking(bookingId, event_id, tickets_booked);
     if (!cancelled) {
         throw new AppError(500, "Internal Server Error")
     }
