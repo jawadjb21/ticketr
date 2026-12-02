@@ -24,6 +24,6 @@ export interface IBookingEventRow extends IBooking {
     location: string
 }
 
-export interface IBookingEvent extends IBooking {
+export interface IBookingEvent extends Omit<IBooking, "event_id" | "attendee_id" | "updated_at"> {
     event: { id: number, title: string, date: string, location: string }
 }
