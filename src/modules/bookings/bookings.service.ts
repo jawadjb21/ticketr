@@ -23,7 +23,7 @@ const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBo
         throw new AppError(403, "You can't book your own event");
     }
 
-    if (new Date(event.date).getTime() < Date.now()) {
+    if (new Date(event.date).getTime() <= Date.now()) {
         throw new AppError(400, "This event has already taken place")
     }
     if (event.available_seats < tickets_booked) {
@@ -74,6 +74,10 @@ const cancelUserBooking = async (userId: number, bookingId: number) => {
     if (booking.status === BookingStatus.CANCELLED) {
         throw new AppError(409, "Booking already cancelled")
     };
+
+    if (new Date(booking.date).getTime() <= Date.now()) {
+        throw new AppError(400, "Event date has already passed.")
+    }
 }
 
 
