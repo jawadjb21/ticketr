@@ -67,8 +67,9 @@ const cancelUserBooking = async (userId: number, bookingId: number) => {
         throw new AppError(404, "Booking Not Found");
     };
 
-
-
+    if (userId !== booking.attendee_id) {
+        throw new AppError(403, "You can only cancel your own bookings!")
+    };
 }
 
 
