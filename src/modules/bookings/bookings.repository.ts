@@ -60,7 +60,28 @@ const getBookingById = async (bookingId: number): Promise<IBookingEventRow | nul
 }
 
 
-const cancelUserBooking = async () => { }
+const cancelUserBooking = async (bookingId: number, event_id: number, tickets_booked: number): Promise<IBooking | null> => {
+    const client = await pool.connect()
+    try {
+        await client.query("BEGIN");
+        const deregister = await client.query(`
+            UPDATE events
+            SET available_seats = available_seats + $1
+            WHERE id = $2`, [tickets_booked, event_id]);
+
+        if (deregister.rowCount === 0) {
+            await client.query("ROLLBACK");
+            return null;
+        }
+
+
+    } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+    } finally {
+        client.release();
+    }
+}
 
 
 export const bookingRepository = {
