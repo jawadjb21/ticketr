@@ -40,9 +40,13 @@ const postBooking = async (userId: number, eventId: number, tickets_booked: numb
 }
 
 
-const getUserBooking = async (userId: number): Promise<IBookingEvents[] | null> => {
+const getUserBooking = async (userId: number): Promise<IBookingEventRow[]> => {
     const { rows } = await pool.query<IBookingEventRow>(`
-        `)
+        SELECT * FROM booking_with_event
+        WHERE attendee_id = $1
+        ORDER BY created_at DESC`, [userId]);
+
+    return rows;
 }
 
 
