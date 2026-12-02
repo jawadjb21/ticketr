@@ -52,7 +52,25 @@ const loginUser = async (req: Request, res: Response) => {
     });
 }
 
+
+const refreshToken = async (req: Request, res: Response) => {
+    const refreshToken = req.cookies?.refreshToken;
+    if (!refreshToken) {
+        throw new AppError(401, "No refersh token!");
+    }
+
+    const accessToken = await authService.generateAccessToken(refreshToken);
+
+    sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Access Token Generated",
+        data: accessToken,
+    })
+}
+
 export const authController = {
     signUp,
-    loginUser
+    loginUser,
+    refreshToken
 }

@@ -63,7 +63,32 @@ const loginUser = async (payLoad: ILogin) => {
     return { accessToken, refreshToken, user: jwtPayLoad };
 }
 
+const generateAccessToken = async (refreshToken: string): Promise<string> => {
+    let decoded: { id: number }
+    try {
+        decoded = jwt.verify(refreshToken, config.JWT_REFRESH_SECRET) as { id: number };
+    } catch {
+        throw new AppError(401, "Invalid or expired refresh token!");
+    }
+
+    const user = await authRespoitory.findUserById(decoded.id);
+    if (!user) {
+        throw new AppError(401, "User no longer exists.")
+    }
+
+    const payLoad = {
+        id: user?.id,
+        email: user?.email,
+        name: user?.name,
+        role: user?.role
+    }
+    return jwt.sign(user, config.JWT_SECRET, {
+        expiresIn: "15m"
+    })
+}
+
 export const authService = {
     loginUser,
-    signUp
+    signUp,
+    generateAccessToken
 }

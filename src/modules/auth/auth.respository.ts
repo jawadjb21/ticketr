@@ -23,8 +23,15 @@ const createUser = async (name: string, email: string, hashedPassword: string, r
     return rows[0];
 }
 
+const findUserById = async (id: number) => {
+    const { rows } = await pool.query(`
+        SELECT id, name, email, role FROM users WHERE id = $1`, [id]);
+    return rows[0];
+}
+
 
 export const authRespoitory = {
     findUserByEmail,
     createUser,
+    findUserById
 }
