@@ -74,7 +74,20 @@ const cancelUserBooking = async (bookingId: number, event_id: number, tickets_bo
             return null;
         }
 
+        const { rows } = await client.query<IBooking>(`
+            UPDATE bookings
+            SET status = 'cancelled', updated_at = NOW()
+            WHERE id = $1
+            RETURNING *;`, [bookingId]);
 
+        if (!rows[0]) {
+            await client.query(`ROLLBACK`);
+            return null;
+        }
+
+        await client.query("COMMIT");
+
+        return rows[0];
     } catch (error) {
         await client.query("ROLLBACK");
         throw error;
