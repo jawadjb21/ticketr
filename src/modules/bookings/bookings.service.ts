@@ -62,6 +62,13 @@ const getUserBooking = async (userId: number): Promise<IBookingEvent[]> => {
 
 const cancelUserBooking = async (userId: number, bookingId: number) => {
     const booking = await bookingRepository.getBookingById(bookingId);
+
+    if (!booking) {
+        throw new AppError(404, "Booking Not Found");
+    };
+
+
+
 }
 
 
