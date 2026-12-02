@@ -41,9 +41,9 @@ const cancelUserBooking = async (req: Request, res: Response) => {
         throw new AppError(401, "Not logged in!")
     }
     const userId = Number(req.user?.id);
-    const eventId = Number(req.params.id);
+    const bookingId = Number(req.params.id);
 
-    const result = await bookingService.cancelUserBooking(userId, eventId);
+    const result = await bookingService.cancelUserBooking(userId, bookingId);
 
     sendResponse(res, {
         statusCode: 200,
