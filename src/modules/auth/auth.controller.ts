@@ -52,7 +52,16 @@ const loginUser = async (req: Request, res: Response) => {
     });
 }
 
+
+const refreshToken = async (req: Request, res: Response) => {
+    const refreshToken = req.cookies?.refreshToken;
+    if (!refreshToken) {
+        throw new AppError(401, "No refersh token!");
+    }
+}
+
 export const authController = {
     signUp,
-    loginUser
+    loginUser,
+    refreshToken
 }
