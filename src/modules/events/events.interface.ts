@@ -29,7 +29,7 @@ export interface IEvent {
     total_seats: number,
     available_seats: number,
     price: string,
-    organiser_id: number,
+    organizer_id: number,
     created_at: string,
     updated_at: string
 }
@@ -42,13 +42,13 @@ export type IEventCreate = Pick<IEvent, "title" | "description" | "category" | "
 }
 
 
-export interface IEventOrganiserQueryRow extends IEvent {
+export interface IEventOrganizerQueryRow extends IEvent {
     username: string,
     user_email: string,
 }
 
-export interface IEventOrganiser extends IEvent {
-    organiser: { id: number, name: string, email: string }
+export interface IEventOrganizer extends IEvent {
+    organizer: { id: number, name: string, email: string }
 }
 
 

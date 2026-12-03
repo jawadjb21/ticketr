@@ -1,6 +1,6 @@
 export const createUserRoleEnum = `
     DO $$ BEGIN
-        CREATE TYPE user_role AS ENUM('attendee','organiser');
+        CREATE TYPE user_role AS ENUM('attendee','organizer');
     EXCEPTION
         WHEN duplicate_object THEN NULL;
     END $$;
@@ -61,7 +61,7 @@ export const createEventsTable = `
         total_seats	INT NOT NULL CHECK(total_seats>0),
         available_seats	INT NOT NULL CHECK(available_seats BETWEEN 0 AND total_seats),
         price NUMERIC(8,2) NOT NULL CHECK (price >= 0), 
-        organiser_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        organizer_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
         created_at TIMESTAMPTZ DEFAULT NOW(),
         updated_at TIMESTAMPTZ DEFAULT NOW()
     );
@@ -85,7 +85,7 @@ export const createIndexes = `
     CREATE INDEX IF NOT EXISTS idx_user_name ON users(name);
 
     -- Foreing key indexes
-    CREATE INDEX IF NOT EXISTS idx_events_organiser_id ON events(organiser_id);
+    CREATE INDEX IF NOT EXISTS idx_events_organizer_id ON events(organizer_id);
     CREATE INDEX IF NOT EXISTS idx_bookings_event_id ON bookings(event_id);
     CREATE INDEX IF NOT EXISTS idx_bookings_attendee_id ON bookings(attendee_id);
 
@@ -95,12 +95,12 @@ export const createIndexes = `
     CREATE INDEX IF NOT EXISTS idx_events_location ON events(location);
 `;
 
-export const eventWithOrganiserView = `
-    CREATE OR REPLACE VIEW events_with_organiser AS
+export const eventWithOrganizerView = `
+    CREATE OR REPLACE VIEW events_with_organizer AS
     SELECT e.*,
         u.name AS username,
         u.email AS user_email
-    FROM events e JOIN users u ON e.organiser_id = u.id;
+    FROM events e JOIN users u ON e.organizer_id = u.id;
 `;
 
 export const bookingWithEventView = `

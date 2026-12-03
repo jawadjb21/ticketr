@@ -19,7 +19,7 @@ const postBooking = async (userId: number, payLoad: IBookingCreate): Promise<IBo
         throw new AppError(404, "Event Not Found!");
     }
 
-    if (userId === event.organiser_id) {
+    if (userId === event.organizer_id) {
         throw new AppError(403, "You can't book your own event");
     }
 

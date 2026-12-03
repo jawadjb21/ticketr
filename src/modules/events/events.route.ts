@@ -5,14 +5,14 @@ import { auth } from "../../middleware/auth/authMiddleware";
 
 const router = Router();
 
-router.post("/", auth(USER_ROLES.ORGANISER), eventController.createEvent);
+router.post("/", auth(USER_ROLES.ORGANIZER), eventController.createEvent);
 
 router.get("/", eventController.getEvents);
 
 router.get("/:id", eventController.getEventById);
 
-router.patch("/:id", auth(USER_ROLES.ORGANISER), eventController.updateEvent)
+router.patch("/:id", auth(USER_ROLES.ORGANIZER), eventController.updateEvent)
 
-router.delete("/:id", auth(USER_ROLES.ORGANISER), eventController.deleteEvent);
+router.delete("/:id", auth(USER_ROLES.ORGANIZER), eventController.deleteEvent);
 
 export const eventRoute = router;

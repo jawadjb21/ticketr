@@ -2,9 +2,9 @@ import { AppError } from "../../utils/AppError";
 import type { IEvent, IEventCreate, IEventUpdate } from "./events.interface";
 import { eventRepository } from "./events.repository";
 
-const createEvent = async (organiserId: number, payLoad: IEventCreate): Promise<IEvent> => {
+const createEvent = async (organizerId: number, payLoad: IEventCreate): Promise<IEvent> => {
     const { title, description, category, date, location, price, total_seats } = payLoad;
-    const result = await eventRepository.createEvent(organiserId, title.trim(), description.trim(), category, date.trim(), location.trim(), price, total_seats);
+    const result = await eventRepository.createEvent(organizerId, title.trim(), description.trim(), category, date.trim(), location.trim(), price, total_seats);
     return result;
 }
 
@@ -26,7 +26,7 @@ const updateEvent = async (userId: number, eventId: number, payLoad: IEventUpdat
     if (!checkOwner) {
         throw new AppError(404, "Event not found");
     }
-    if (userId !== checkOwner?.organiser_id) {
+    if (userId !== checkOwner?.organizer_id) {
         throw new AppError(403, "Not the owner")
     }
     const result = await eventRepository.updateEvent(userId, eventId, payLoad);
@@ -47,7 +47,7 @@ const deleteEvent = async (userId: number, eventId: number) => {
     if (!checkOwner) {
         throw new AppError(404, "Event not found");
     };
-    if (userId !== checkOwner?.organiser_id) {
+    if (userId !== checkOwner?.organizer_id) {
         throw new AppError(403, "Not the owner")
     };
 

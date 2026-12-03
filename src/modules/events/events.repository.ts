@@ -1,12 +1,12 @@
 import { pool } from "../../db";
 import { AppError } from "../../utils/AppError";
-import type { EventCategory, IEvent, IEventOrganiser, IEventOrganiserQueryRow, IEventUpdate } from "./events.interface";
+import type { EventCategory, IEvent, IEventOrganizer, IEventOrganizerQueryRow, IEventUpdate } from "./events.interface";
 
-const createEvent = async (organiserId: number, title: string, description: string, category: EventCategory, date: string, location: string, price: number, total_seats: number): Promise<IEvent> => {
+const createEvent = async (organizerId: number, title: string, description: string, category: EventCategory, date: string, location: string, price: number, total_seats: number): Promise<IEvent> => {
     const { rows } = await pool.query<IEvent>(`
-        INSERT INTO EVENTS(title, description, category, date, location, price, total_seats, available_seats, organiser_id)
+        INSERT INTO EVENTS(title, description, category, date, location, price, total_seats, available_seats, organizer_id)
         VALUES ($1, $2, $3::event_category, $4, $5, $6, $7, $8, $9)
-        RETURNING *;`, [title, description, category, date, location, price, total_seats, total_seats, organiserId]);
+        RETURNING *;`, [title, description, category, date, location, price, total_seats, total_seats, organizerId]);
 
     if (!rows[0]) {
         throw new AppError(500, "Failed to create event")
@@ -35,9 +35,9 @@ const getEvents = async (term?: string): Promise<IEvent[]> => {
 }
 
 
-const getEventById = async (id: number): Promise<IEventOrganiser | null> => {
-    const { rows } = await pool.query<IEventOrganiserQueryRow>(`
-        SELECT * FROM events_with_organiser
+const getEventById = async (id: number): Promise<IEventOrganizer | null> => {
+    const { rows } = await pool.query<IEventOrganizerQueryRow>(`
+        SELECT * FROM events_with_organizer
         WHERE id = $1`, [id]);
 
     if (!rows[0]) {
@@ -46,7 +46,7 @@ const getEventById = async (id: number): Promise<IEventOrganiser | null> => {
     const { username, user_email, created_at, updated_at, ...event } = rows[0]
     return {
         ...event,
-        organiser: { id: event.organiser_id, name: username, email: user_email },
+        organizer: { id: event.organizer_id, name: username, email: user_email },
         created_at,
         updated_at
     };
@@ -67,7 +67,7 @@ const updateEvent = async (userId: number, eventId: number, payLoad: IEventUpdat
         total_seats = COALESCE($7, total_seats),
         available_seats = available_seats + (COALESCE($7, total_seats) - total_seats),
         updated_at = NOW()
-        WHERE id = $8 AND organiser_id = $9
+        WHERE id = $8 AND organizer_id = $9
         RETURNING *;
     `, [title, description, category, date, location, price, total_seats, eventId, userId]);
 
